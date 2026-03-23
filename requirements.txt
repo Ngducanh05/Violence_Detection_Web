@@ -8,3 +8,33 @@ python-dotenv==1.0.0
 alembic==1.13.1
 passlib[bcrypt]==1.7.4
 python-jose[cryptography]==3.3.0
+# ==========================================
+# VDA SYSTEM - FRONTEND DEPENDENCIES
+# ==========================================
+
+# --- 1. CORE FRAMEWORK (Lõi hệ thống) ---
+react
+react-dom
+vite
+typescript
+
+# --- 2. UI & COMPONENTS (Giao diện & Thành phần) ---
+antd
+@ant-design/icons
+recharts
+
+# --- 3. ANIMATION & 3D (Hiệu ứng mượt mà) ---
+framer-motion
+gsap
+@studio-freight/lenis
+three
+@react-three/fiber
+@react-three/drei
+
+# --- 4. STATE & ROUTING (Quản lý dữ liệu & Điều hướng) ---
+zustand
+
+# --- 5. UTILITIES & API (Tiện ích & Kết nối Backend) ---
+axios
+i18next
+react-i18next

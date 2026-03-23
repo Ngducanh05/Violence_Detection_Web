@@ -89,7 +89,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onExit }) => {
     // TOÀN BỘ DATA KHỞI TẠO BẰNG RỖNG (CLEAN CODE)
     const [videos, setVideos] = useState<AnalyzedVideo[]>([]);
     const [reports, setReports] = useState<ReportItem[]>([]);
-    const [mlEvents, setMlEvents] = useState<MLEvent[]>([]);
+    const [mlEvents] = useState<MLEvent[]>([]);
     const [systemUsers, setSystemUsers] = useState<SystemUser[]>([]);
 
     // Đã dùng setActivityData và setPieData trong useEffect để fix lỗi "never used"
@@ -298,7 +298,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onExit }) => {
                                     )}
 
                                     {activeTab === 'ml_review' && role === 'admin' && (
-                                        <MLReviewTab themeStyles={currentTheme} themeMode={themeMode} mlEvents={mlEvents} setMlEvents={setMlEvents} showToast={showToast} />
+                                        <MLReviewTab
+                                            themeStyles={currentTheme}
+                                            themeMode={themeMode}
+                                            mlEvents={mlEvents}
+                                            fetchMlEvents={() => { }}
+                                            showToast={showToast}
+                                        />
                                     )}
                                 </motion.div>
                             </AnimatePresence>
@@ -307,7 +313,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onExit }) => {
                 </Layout>
 
                 <VideoDetailModal selectedVideo={selectedVideo} setSelectedVideo={setSelectedVideo} role={role as 'admin' | 'user'} themeStyles={currentTheme} handleFeedback={handleFeedback} />
-                <ReportChatModal selectedReport={selectedReport} setSelectedReport={setSelectedReport} role={role as 'admin' | 'user'} themeMode={themeMode} themeStyles={currentTheme} />
+                <ReportChatModal
+                    isOpen={!!selectedReport}
+                    report={selectedReport}
+                    onClose={() => setSelectedReport(null)}
+                    role={role as 'admin' | 'user'}
+                    themeStyles={currentTheme}
+                />
             </motion.div>
         </ConfigProvider>
     );

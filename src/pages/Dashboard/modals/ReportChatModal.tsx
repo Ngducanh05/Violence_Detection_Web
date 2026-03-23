@@ -1,131 +1,161 @@
 // FILE: src/pages/Dashboard/modals/ReportChatModal.tsx
-import React, { useState, useEffect, useRef } from 'react';
-import { Modal, Typography, Tag, Input, Button } from 'antd';
-import { SendOutlined } from '@ant-design/icons';
+import React, { useState, useEffect } from 'react';
+import { Modal, Typography, Input, Button, Space, Select, Tag, message } from 'antd';
+import { SendOutlined, SaveOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
-
-// TRỎ VỀ ĐÚNG FILE DATABASE CHUẨN
-import { ReportItem } from '../../../types/database';
 import { ThemeType } from '../../../theme/theme';
-// import axiosClient from '../../../api/axiosClient';
 
-const { Title, Text } = Typography;
-
-interface ChatMessage { id: string; sender: string; text: string; time: string; }
+const { Text } = Typography;
+const { Option } = Select;
 
 interface ReportChatModalProps {
-    selectedReport: ReportItem | null;
-    setSelectedReport: (report: ReportItem | null) => void;
+    isOpen: boolean;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    report: any; // Nhận dữ liệu báo cáo được chọn
+    onClose: () => void;
     role: 'admin' | 'user';
-    themeMode: 'light' | 'dark';
     themeStyles: ThemeType;
 }
 
 export const ReportChatModal: React.FC<ReportChatModalProps> = ({
-    selectedReport, setSelectedReport, role, themeMode, themeStyles
+    isOpen, report, onClose, role, themeStyles
 }) => {
     const { t } = useTranslation();
-    const { COLORS, SHADOWS } = themeStyles;
+    const { COLORS } = themeStyles;
 
-    const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-    const [chatInput, setChatInput] = useState('');
-    const chatContainerRef = useRef<HTMLDivElement>(null);
+    // STATE: Quản lý công cụ của Admin
+    const [status, setStatus] = useState('open');
+    const [assignee, setAssignee] = useState('unassigned');
+    const [isSaving, setIsSaving] = useState(false);
 
-    // KẾT NỐI API THẬT: Lấy tin nhắn ngay khi Modal vừa mở lên
+    // Cập nhật state khi mở báo cáo mới
     useEffect(() => {
-        if (selectedReport) {
-            const fetchMessages = async () => {
-                try {
-                    // Mở comment khi có BE
-                    // const res = await axiosClient.get(`/reports/${selectedReport.id}/messages`);
-                    // setChatMessages(res.data);
-
-                    setChatMessages([]); // Tạm thời để mảng rỗng vì chưa có dữ liệu
-                } catch (error) {
-                    console.error("Lỗi lấy tin nhắn", error);
-                }
-            };
-            fetchMessages();
+        if (report) {
+            setStatus(report.status || 'open');
+            setAssignee(report.assignee || 'unassigned');
         }
-    }, [selectedReport]);
+    }, [report]);
 
-    // Luôn cuộn xuống tin nhắn mới nhất
-    useEffect(() => {
-        if (chatContainerRef.current) {
-            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-        }
-    }, [chatMessages]);
-
-    const handleSendMessage = async () => {
-        if (!chatInput.trim() || !selectedReport) return;
-
-        const newMessage: ChatMessage = {
-            id: Date.now().toString(),
-            sender: role === 'admin' ? 'Admin' : 'You',
-            text: chatInput,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-
-        // Cập nhật giao diện ngay lập tức (Optimistic UI) cho cảm giác mượt mà
-        setChatMessages(prev => [...prev, newMessage]);
-        setChatInput('');
-
+    // HÀM XỬ LÝ: Usecase F6 & F7 (Lưu hành động điều độ)
+    const handleSaveModeration = async () => {
+        setIsSaving(true);
         try {
-            // Gửi tin nhắn lên Backend
-            // await axiosClient.post(`/reports/${selectedReport.id}/messages`, { text: newMessage.text });
-        } catch (error) {
-            console.error("Gửi tin nhắn thất bại", error);
+            // [API CHUẨN TƯƠNG LAI]
+            // await axiosClient.patch(`/reports/${report.id}/moderation`, { status, assignee });
+
+            // Giả lập server xử lý
+            await new Promise(res => setTimeout(res, 800));
+
+            message.success({
+                content: `Đã lưu cập nhật cho báo cáo: ${report.id}`,
+                key: 'save_mod',
+                style: { marginTop: '10vh' }
+            });
+            onClose();
+        } catch {
+            message.error('Lỗi khi lưu báo cáo!');
+        } finally {
+            setIsSaving(false);
         }
     };
 
-    if (!selectedReport) return null;
+    if (!report) return null;
 
     return (
         <Modal
-            title={<span style={{ color: COLORS.text.main, fontSize: '18px' }}>{t('modal_report_detail')}</span>}
-            open={!!selectedReport}
-            onCancel={() => setSelectedReport(null)}
+            title={
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingRight: '24px' }}>
+                    <SafetyCertificateOutlined style={{ color: COLORS.primary, fontSize: '20px' }} />
+                    <span style={{ color: COLORS.text.main, fontSize: '18px' }}>
+                        {t('modal_report_detail') || 'Kiểm duyệt Báo cáo:'} {report.id}
+                    </span>
+                </div>
+            }
+            open={isOpen}
+            onCancel={onClose}
             footer={null}
-            width={600}
-            centered
+            width={850}
+            destroyOnClose
             styles={{
-                header: { backgroundColor: 'transparent', borderBottom: `1px solid ${COLORS.border}`, paddingBottom: '16px' },
-                body: { padding: 0, overflow: 'hidden', borderRadius: '16px', backgroundColor: themeMode === 'dark' ? '#0f172a' : '#ffffff' }
+                header: { paddingBottom: '16px', borderBottom: `1px solid ${COLORS.border}` },
+                body: { padding: 0 }
             }}
         >
-            <div style={{ display: 'flex', flexDirection: 'column', height: '60vh', maxHeight: '600px' }}>
-                <div style={{ padding: '16px 24px', background: themeMode === 'dark' ? 'rgba(255,255,255,0.02)' : '#f8fafc', borderBottom: `1px solid ${COLORS.border}` }}>
-                    <Title level={5} style={{ margin: '0 0 8px 0', color: COLORS.text.main }}>{selectedReport.title}</Title>
-                    <div style={{ display: 'flex', gap: '12px', fontSize: '13px', color: COLORS.text.muted }}>
-                        <span>ID: <Text code>{selectedReport.id}</Text></span>
-                        <span>{t('date')}: {selectedReport.date}</span>
-                        <Tag color={selectedReport.result === 'VIOLENCE FOUND' ? 'red' : 'green'}>{selectedReport.result}</Tag>
+            {/* 🛠️ THANH CÔNG CỤ ADMIN (Chỉ hiện khi role === 'admin') */}
+            {role === 'admin' && (
+                <div style={{ padding: '16px 24px', background: 'rgba(99, 102, 241, 0.05)', borderBottom: `1px solid ${COLORS.border}` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                        <Space size="large" wrap>
+                            {/* Usecase F4: Update Status */}
+                            <div>
+                                <Text type="secondary" style={{ display: 'block', fontSize: '12px', marginBottom: '6px', fontWeight: 600 }}>Trạng thái xử lý (F4)</Text>
+                                <Select value={status} onChange={setStatus} style={{ width: 140 }}>
+                                    <Option value="open"><Tag color="error">Mở (Open)</Tag></Option>
+                                    <Option value="in_progress"><Tag color="processing">Đang xử lý</Tag></Option>
+                                    <Option value="resolved"><Tag color="success">Đã giải quyết</Tag></Option>
+                                    <Option value="closed"><Tag color="default">Đóng (Closed)</Tag></Option>
+                                </Select>
+                            </div>
+
+                            {/* Usecase F3: Assign Report */}
+                            <div>
+                                <Text type="secondary" style={{ display: 'block', fontSize: '12px', marginBottom: '6px', fontWeight: 600 }}>Người phụ trách (F3)</Text>
+                                <Select value={assignee} onChange={setAssignee} style={{ width: 180 }}>
+                                    <Option value="unassigned">-- Chưa phân công --</Option>
+                                    <Option value="admin_lilo">Admin: Lilo</Option>
+                                    <Option value="mod_alex">Mod: Alex</Option>
+                                </Select>
+                            </div>
+                        </Space>
+
+                        {/* Usecase F6: Record Moderation Action */}
+                        <Button
+                            type="primary"
+                            icon={<SaveOutlined />}
+                            loading={isSaving}
+                            onClick={handleSaveModeration}
+                            style={{ background: COLORS.primaryGradient, border: 'none', fontWeight: 600, height: '40px', borderRadius: '8px' }}
+                        >
+                            Lưu quyết định
+                        </Button>
                     </div>
                 </div>
+            )}
 
-                <div ref={chatContainerRef} className="custom-scroll" style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', background: COLORS.background }}>
-                    {chatMessages.length === 0 ? (
-                        <div style={{ textAlign: 'center', color: COLORS.text.muted, marginTop: '20px' }}>Hệ thống đang chờ kết nối...</div>
-                    ) : (
-                        chatMessages.map(msg => {
-                            const isMyMessage = (role === 'user' && msg.sender === 'You') || (role === 'admin' && msg.sender === 'Admin');
-                            return (
-                                <div key={msg.id} style={{ display: 'flex', justifyContent: isMyMessage ? 'flex-end' : 'flex-start' }}>
-                                    <div style={{ maxWidth: '80%' }}>
-                                        <div style={{ padding: '12px 16px', background: isMyMessage ? COLORS.primaryGradient : (themeMode === 'dark' ? '#1e293b' : '#ffffff'), borderRadius: '16px', borderBottomRightRadius: isMyMessage ? '4px' : '16px', borderTopLeftRadius: !isMyMessage ? '4px' : '16px', color: isMyMessage ? '#fff' : COLORS.text.main, boxShadow: SHADOWS.card }}>
-                                            <div style={{ fontSize: '11px', opacity: 0.7, marginBottom: '4px', textAlign: isMyMessage ? 'right' : 'left' }}>{msg.sender} • {msg.time}</div>
-                                            <div style={{ wordBreak: 'break-word', lineHeight: 1.5 }}>{msg.text}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })
-                    )}
+            {/* 💬 KHU VỰC TRAO ĐỔI (CHAT) BÊN DƯỚI */}
+            <div style={{ padding: '24px', height: '400px', display: 'flex', flexDirection: 'column', background: COLORS.surface }}>
+                <div style={{ flex: 1, overflowY: 'auto', marginBottom: '16px', paddingRight: '8px' }} className="custom-scroll">
+
+                    {/* Tin nhắn mẫu của hệ thống / người dùng */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div style={{ textAlign: 'left' }}>
+                            <div style={{ background: '#f1f5f9', color: '#334155', padding: '12px 16px', borderRadius: '16px 16px 16px 0', display: 'inline-block', maxWidth: '75%' }}>
+                                <Text style={{ color: '#64748b', fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>User (Người báo cáo) • Hôm qua</Text>
+                                Video {report.fileName || 'này'} có dấu hiệu bất thường, hệ thống AI báo bạo lực nhưng tôi thấy đây chỉ là cảnh phim. Admin kiểm tra lại giúp!
+                            </div>
+                        </div>
+
+                        <div style={{ textAlign: 'right' }}>
+                            <div style={{ background: COLORS.primaryGradient, color: '#fff', padding: '12px 16px', borderRadius: '16px 16px 0 16px', display: 'inline-block', maxWidth: '75%', boxShadow: '0 4px 10px rgba(99, 102, 241, 0.2)' }}>
+                                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px', display: 'block', marginBottom: '4px', fontWeight: 600 }}>Hệ thống • Vừa xong</Text>
+                                Báo cáo đã được ghi nhận. Quản trị viên đang xem xét phân tích AI.
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', padding: '12px', borderTop: `1px solid ${COLORS.border}`, background: themeMode === 'dark' ? '#1e293b' : '#ffffff' }}>
-                    <Input placeholder={t('ph_type_message')} value={chatInput} onChange={e => setChatInput(e.target.value)} onPressEnter={handleSendMessage} style={{ flex: 1, marginRight: '10px', borderRadius: '20px', backgroundColor: themeMode === 'dark' ? '#0f172a' : '#f8fafc', color: COLORS.text.main, border: `1px solid ${COLORS.border}` }} />
-                    <Button type="primary" shape="circle" icon={<SendOutlined />} onClick={handleSendMessage} style={{ background: COLORS.primaryGradient, border: 'none' }} />
+                {/* Ô nhập tin nhắn */}
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                    <Input
+                        size="large"
+                        placeholder={role === 'admin' ? "Nhập tin nhắn phản hồi cho người dùng..." : "Gửi tin nhắn cho Admin..."}
+                        style={{ borderRadius: '24px', background: 'transparent', borderColor: COLORS.border, color: COLORS.text.main }}
+                    />
+                    <Button
+                        type="primary" shape="circle" size="large" icon={<SendOutlined />}
+                        style={{ background: COLORS.primaryGradient, border: 'none', boxShadow: '0 4px 10px rgba(99, 102, 241, 0.3)' }}
+                    />
                 </div>
             </div>
         </Modal>

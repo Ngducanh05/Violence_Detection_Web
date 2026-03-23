@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Typography, Space, AutoComplete, Input, Select, Button, Card, Table, Avatar, Tag, Dropdown, Drawer, Divider } from 'antd';
+import { Typography, Space, AutoComplete, Input, Select, Button, Card, Table, Avatar, Tag, Dropdown } from 'antd';
 import { UserAddOutlined, LockOutlined, DeleteOutlined, UnlockOutlined, EyeOutlined, SettingOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -7,9 +7,11 @@ import { useTranslation } from 'react-i18next';
 // Import Types từ Dashboard gốc
 import { SystemUser } from '../Dashboard';
 import { ThemeType } from '../../../theme/theme';
+import { UserDetailModal } from '../modals/UserDetailModal';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
+
 
 interface UsersTabProps {
     themeStyles: ThemeType;
@@ -157,51 +159,13 @@ export const UsersTab: React.FC<UsersTabProps> = ({
                 />
             </Card>
 
-            {/* NGĂN KÉO HIỂN THỊ CHI TIẾT USER (DRAWER) */}
-            <Drawer
-                title={<span style={{ fontWeight: 'bold', fontSize: '18px' }}>{t('drawer_user_profile')}</span>}
-                placement="right"
+            <UserDetailModal
+                isOpen={isDrawerOpen}
+                selectedUser={drawerUser}
                 onClose={() => setIsDrawerOpen(false)}
-                open={isDrawerOpen}
-                width={400}
-                styles={{ body: { padding: '24px', background: COLORS.background }, header: { background: COLORS.surface, borderBottom: `1px solid ${COLORS.border}` } }}
-            >
-                {drawerUser && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                        <div style={{ textAlign: 'center' }}>
-                            <Avatar size={80} style={{ backgroundColor: drawerUser.role === 'admin' ? COLORS.primaryGradient : '#cbd5e1', fontSize: '32px', marginBottom: '16px' }}>{drawerUser.name.charAt(0)}</Avatar>
-                            <Title level={4} style={{ margin: 0, color: COLORS.text.main }}>{drawerUser.name}</Title>
-                            <Text type="secondary">{drawerUser.email}</Text>
-                            <div style={{ marginTop: '8px' }}>
-                                <Tag color={drawerUser.role === 'admin' ? 'purple' : 'blue'}>{drawerUser.role.toUpperCase()}</Tag>
-                                <Tag color={drawerUser.status === 'active' ? 'success' : 'error'}>{drawerUser.status.toUpperCase()}</Tag>
-                            </div>
-                        </div>
-                        <Divider style={{ borderColor: COLORS.border, margin: 0 }} />
-                        <div>
-                            <Text strong style={{ color: COLORS.text.main, display: 'block', marginBottom: '12px' }}>{t('drawer_sys_activity')}</Text>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                                <Card size="small" style={{ background: COLORS.surface, borderColor: COLORS.border, textAlign: 'center' }}>
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>{t('drawer_video_uploaded')}</Text>
-                                    <Title level={3} style={{ margin: '4px 0', color: COLORS.primary }}>42</Title>
-                                </Card>
-                                <Card size="small" style={{ background: COLORS.surface, borderColor: COLORS.border, textAlign: 'center' }}>
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>{t('drawer_report_created')}</Text>
-                                    <Title level={3} style={{ margin: '4px 0', color: '#10b981' }}>15</Title>
-                                </Card>
-                            </div>
-                        </div>
-                        <div>
-                            <Text strong style={{ color: COLORS.text.main, display: 'block', marginBottom: '8px' }}>{t('drawer_security')}</Text>
-                            <p style={{ margin: 0, color: COLORS.text.muted, fontSize: '14px' }}><b>{t('drawer_last_login')}</b> <br /> {drawerUser.lastLogin}</p>
-                            <p style={{ margin: '8px 0 0', color: COLORS.text.muted, fontSize: '14px' }}><b>{t('drawer_user_id')}</b> <br /> <Text code>{drawerUser.id}</Text></p>
-                        </div>
-                        <Button block type="primary" danger={drawerUser.status === 'active'} onClick={() => { toggleUserStatus(drawerUser.id); setIsDrawerOpen(false); }}>
-                            {drawerUser.status === 'active' ? t('btn_block_this') : t('btn_unblock_this')}
-                        </Button>
-                    </div>
-                )}
-            </Drawer>
+                themeStyles={themeStyles}
+            />
+
         </motion.div>
     );
 };

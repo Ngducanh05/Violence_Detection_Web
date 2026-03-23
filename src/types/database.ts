@@ -67,15 +67,6 @@ export interface ReportItem {
     result: 'VIOLENCE FOUND' | 'SAFE';
 }
 
-export interface MLEvent {
-    id: string;
-    videoName: string;
-    timestamp: string;
-    aiScore: number;
-    aiLabel: 'violence' | 'safe';
-    userFeedback: 'correct' | 'incorrect' | 'none';
-    status: 'pending' | 'reviewed';
-}
 
 export interface SystemUser {
     id: string;
@@ -94,4 +85,18 @@ export interface ProcessingVideo {
     status: 'uploading' | 'queued' | 'processing' | 'failed';
     progress: number; // Phần trăm từ 0-100
     error?: string; // Dòng thông báo lỗi nếu trạng thái là 'failed'
+}
+
+export interface MLEvent {
+    id: string;
+    videoId: string;
+    videoName: string;
+    timestamp: string; // Thời điểm xảy ra sự kiện trong video
+    confidenceScore: number; // Độ tự tin của AI
+    originalLabel: 'safe' | 'violence'; // Nhãn gốc do AI gắn
+    status: 'pending' | 'approved' | 'rejected';
+    overriddenLabel?: 'safe' | 'violence'; // Nhãn do Admin sửa lại 
+    reviewNote?: string; // Ghi chú của Admin (E4)
+    reviewedBy?: string; // ID của Admin đã duyệt
+    reviewedAt?: string; // Thời gian duyệt
 }

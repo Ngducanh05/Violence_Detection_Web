@@ -1,0 +1,79 @@
+/* src/index.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  width: 100%;
+  /* Xóa height: 100% cố định đi */
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #0F172A;
+  color: white;
+  /* Để trình duyệt tự xử lý thanh cuộn */
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  /* Chỉ cần min-height */
+  /* QUAN TRỌNG: Xóa dòng overflow-y: auto đi */
+}
+
+/* Ví dụ đơn giản cho hiệu ứng hover text */
+.title-text {
+  transition: all 0.1s;
+}
+
+.title-text:hover {
+  /* Khi di chuột vào, chữ mờ đi và bị nhòe */
+  opacity: 0.2;
+  filter: blur(4px);
+  letter-spacing: 10px;
+  cursor: none;
+  /* Ẩn con chuột đi cho ngầu */
+}
+
+/* --- CUSTOM SCROLLBAR (DARK MODE) --- */
+
+/* 1. Độ rộng của thanh cuộn */
+::-webkit-scrollbar {
+  width: 8px;
+  /* Mỏng vừa phải, tinh tế */
+  height: 8px;
+  /* Cho thanh cuộn ngang */
+}
+
+/* 2. Nền của rãnh cuộn (Track) */
+::-webkit-scrollbar-track {
+  background: #0f172a;
+  /* Màu xanh đen thẫm (Deep Navy) trùng với nền Intro cũ */
+  /* Hoặc dùng transparent nếu muốn nó trong suốt: background: transparent; */
+}
+
+/* 3. Tay nắm kéo (Thumb) */
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  /* Màu xám xanh tối */
+  border-radius: 4px;
+  /* Bo tròn mềm mại */
+  transition: all 0.3s ease;
+}
+
+/* 4. Hiệu ứng khi di chuột vào tay nắm */
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+  /* Sáng hơn một chút khi hover */
+  cursor: grab;
+}
+
+/* Hỗ trợ Firefox (trình duyệt này dùng mã khác) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #0f172a;
+}

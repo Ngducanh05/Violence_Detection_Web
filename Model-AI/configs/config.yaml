@@ -1,0 +1,57 @@
+# =========================
+# 📂 PATHS
+# =========================
+paths:
+  video: "data/test_thuc_te/test4.mp4" # (Chỉ dùng test offline)
+  model: "models/violence_model.pkl"   # Đã sửa lại tên và đường dẫn
+  yolo: "models/yolov8m-pose.pt"       # Đã sửa lại đường dẫn
+  output: "outputs/ket_qua_final.mp4"
+
+# =========================
+# 🎥 YOLO SETTINGS
+# =========================
+yolo:
+  conf_threshold: 0.25
+  img_size: 640
+
+# =========================
+# 🧵 TRACKING
+# =========================
+tracking:
+  tracklet_len: 8
+  stride: 1
+  max_frame_gap: 30
+  max_pixel_dist: 150
+  similarity_thresh: 0.6
+
+# =========================
+# 🤝 INTERACTION
+# =========================
+interaction:
+  interaction_far: 10.0
+  iou_threshold: 0.3
+
+# =========================
+# ⚡ FEATURE
+# =========================
+feature:
+  peak_vel_thresh: 0.4
+  wrist_conf_thresh: 0.35
+
+# =========================
+# 🧠 MODEL
+# =========================
+model:
+  violence_threshold: 0.75
+
+# =========================
+# 🎨 VISUAL
+# =========================
+visual:
+  colors:
+    STRIKING: [0, 0, 255]
+    GRAPPLING: [0, 0, 255]
+    HUGGING: [0, 255, 0]
+    CLOSE: [0, 255, 255]
+    RUNNING: [0, 165, 255]
+    NEUTRAL: [200, 200, 200]

@@ -1,0 +1,20 @@
+.animated-list-container {
+    width: 100%;
+    position: relative;
+}
+
+.animated-item {
+    width: 100%;
+    height: 100%;
+}
+
+/* Khung xương tàng hình (Placeholder) để giữ chỗ khi chưa cuộn chuột tới */
+.lazy-placeholder {
+    width: 100%;
+    height: 280px;
+    /* Bằng với chiều cao của HistoryCard */
+    background: rgba(128, 128, 128, 0.08);
+    /* Màu xám mờ tự thích ứng mọi theme */
+    border-radius: 16px;
+    border: 1px dashed rgba(128, 128, 128, 0.2);
+}
